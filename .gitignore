@@ -20,16 +20,13 @@ env/
 # Power BI backups
 *.pbix.bak
 
-# Exclude raw and processed datasets
+# Raw and processed datasets
 data/raw/
 data/processed/
 
-# Include all Power BI CSV exports
+# Power BI CSV exports
 !powerbi/data/
 powerbi/data/*.tmp
-
-# Excel
-~$*.xlsx
 
 # Generated files
 *.log
