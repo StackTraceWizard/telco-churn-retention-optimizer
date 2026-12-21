@@ -1,100 +1,143 @@
+# Telco Customer Churn Analysis & Retention Budget Optimizer
 
-# Who Should We Save? A Churn Retention Budget Optimizer
+A Data Analytics project focused on understanding customer churn and exploring how a telecom company could prioritise customers for retention offers.
 
-> Most churn projects stop at "here is who will leave." This one answers the question a manager actually has:
-> **With a fixed budget, which customers should we contact, what should we offer them, and what is the expected return?**
+I worked on this project to apply Python, SQL, Excel, and Power BI to a practical business problem. The project covers data cleaning, exploratory analysis, churn prediction, customer segmentation, and budget-based retention analysis.
 
-**Tools:** Python · MySQL · Excel · Power BI  
-**Dataset:** IBM Telco Customer Churn sample dataset (7,043 customers, USD)
+**Tools used:** Python, MySQL, Excel, Power BI
+
+**Dataset:** IBM Telco Customer Churn dataset (7,043 customer records)
 
 ---
 
-## The result in one table
+## Project Overview
 
-Customers are ranked by expected net benefit. The optimizer selects profitable customers until the available budget is exhausted.
+Customer churn is a common problem for telecom companies. Losing customers can affect revenue, so identifying customers who are likely to leave can help businesses plan their retention strategies.
 
-| Budget | Customers targeted | Expected gross profit saved | Net benefit | Return per $1 |
-|---:|---:|---:|---:|---:|
-| $5,000 | 142 | $23,711 | $18,741 | 3.8x |
-| $10,000 | 285 | $45,032 | $35,057 | 3.5x |
-| **$25,000** | **704** | **$99,069** | **$74,089** | **3.0x** |
-| $50,000 | 1,345 | $166,729 | $116,764 | 2.3x |
-| $75,000 | 2,081 | $218,963 | $143,978 | 1.9x |
-| $92,140 (all profitable) | 3,761 | $246,681 | $154,541 | 1.7x |
+In this project, I explored the following questions:
+
+- Which customer groups have higher churn rates?
+- Does customer tenure or contract type affect churn?
+- Can a machine learning model estimate the likelihood of a customer leaving?
+- How can customers be prioritised when the retention budget is limited?
+- How do different offer costs and save-rate assumptions affect the expected results?
+
+## Key Findings
+
+Some of the main findings from my analysis:
+
+| Finding | Result |
+|---|---:|
+| Overall customer churn rate | 26.5% |
+| Month-to-month customer churn | 42.7% |
+| One-year contract churn | 11.3% |
+| Two-year contract churn | 2.8% |
+| Churn among customers with less than one year of tenure | 47% |
+| Churn among fiber, month-to-month customers without tech support | 57.5% |
+
+### 1. Contract type and churn
+
+Month-to-month customers have a considerably higher churn rate than customers with longer contracts. They account for 89% of all churners in the dataset.
+
+![Churn by contract](reports/figures/01_churn_by_contract.png)
+
+### 2. Customer tenure
+
+A large proportion of churn happens during the first year. Approximately 55% of churners leave within their first 12 months.
+
+![Tenure curve](reports/figures/02_tenure_curve.png)
+
+### 3. Customer risk and value
+
+I also analysed customer churn risk alongside estimated customer value. The high-risk and high-value segment contains 1,282 customers and accounts for 53% of the estimated $1 million in 12-month gross profit at risk.
+
+![Risk value matrix](reports/figures/03_risk_value_matrix.png)
+
+### 4. Churn prediction model
+
+I used Logistic Regression to predict customer churn probability.
+
+The model achieved a ROC-AUC score of approximately **0.84** on the hold-out dataset.
+
+| Metric | Result |
+|---|---:|
+| ROC-AUC | 0.84 |
+| Precision | 64% |
+| Recall | 55% |
+
+The predicted churn probabilities were also reasonably close to the observed churn rates across the three risk groups.
+
+![Model calibration](reports/figures/05_model_calibration.png)
+
+---
+
+## Retention Budget Analysis
+
+One of the main parts of this project was building a budget-based retention optimizer.
+
+Instead of selecting customers only by their churn probability, I ranked them using estimated net benefit.
+
+The calculation uses:
+
+- 12-month customer value = Monthly charges × 60% assumed gross margin × 12
+- Expected gross profit saved = Churn probability × Assumed offer save rate × 12-month customer value
+- Net benefit = Expected gross profit saved − Offer cost
+
+I used different offer costs and assumed save rates to compare possible retention strategies.
+
+### Budget scenario results
+
+| Budget | Customers targeted | Expected gross profit saved | Net benefit |
+|---:|---:|---:|---:|
+| $5,000 | 142 | $23,711 | $18,741 |
+| $10,000 | 285 | $45,032 | $35,057 |
+| $25,000 | 704 | $99,069 | $74,089 |
+| $50,000 | 1,345 | $166,729 | $116,764 |
+| $75,000 | 2,081 | $218,963 | $143,978 |
 
 ![Budget scenarios](reports/figures/04_budget_scenarios.png)
 
-**Spending smart beats spending evenly.** At approximately the same $69,900 spend, prioritising customers and matching offers generates about **$140k in net benefit**, compared with about **$110k** when one offer is sent to every high-risk customer — an improvement of approximately **28%**. This result depends on the assumed offer save rates.
+At a $25,000 budget, the model selects 704 customers for retention offers.
 
-**Churn risk is concentrated.** The 1,282 customers classified as both High-risk and High-value (18% of the customer base) account for **53% of the $1.0M in expected 12-month gross profit at risk**. The top 20% of customers by expected loss account for **58%**.
-
----
-
-## What I found
-
-Analysis from `sql/02_analysis_queries.sql`:
-
-1. **Contract type is the biggest lever.** Month-to-month customers churn at **42.7%**, compared with 11.3% for one-year contracts and 2.8% for two-year contracts. Month-to-month customers represent 55% of the customer base but **89% of all churners**.
-
-   ![Churn by contract](reports/figures/01_churn_by_contract.png)
-
-2. **Churn is an early-life problem.** 20% of all churners leave in their first month and **55% within the first 12 months**. Customers in their first year churn at 47%, compared with 9.5% for customers with more than four years of tenure.
-
-   ![Tenure curve](reports/figures/02_tenure_curve.png)
-
-3. **One customer segment stands out.** Month-to-month customers with fiber optic internet and no tech support total 1,796 customers, with a churn rate of **57.5% — 2.2x the overall average**. For this segment, the churn rate drops to 38.9% among customers with tech support.
-
-4. **The model provides a reasonable basis for expected-value calculations.** The hold-out ROC-AUC is 0.84. Predicted churn rates are also close to observed churn rates across the three risk tiers:
-
-   | Risk tier | Predicted churn | Actual churn |
-   |---|---:|---:|
-   | High | 65.2% | 65.1% |
-   | Medium | 36.5% | 35.5% |
-   | Low | 8.4% | 8.8% |
-
-   ![Model calibration](reports/figures/05_model_calibration.png)
+These are estimated results based on assumed gross margin, offer costs, and offer save rates. They are not actual campaign results.
 
 ---
 
-## How it works
+## Project Workflow
 
-```text
-Raw CSV ──► Python ──► MySQL ──► Excel ──► Power BI
-             │           │         │          │
-          Clean,      Store,    Interactive  Interactive
-          model,      join,     budget &     dashboard
-          score       rank      scenarios
-```
+I divided the project into different stages using the tools below.
 
-| Tool | Role in the project |
+| Tool | Work completed |
 |---|---|
-| **Python** | Cleans the data, handles 11 blank `TotalCharges` values, builds a logistic regression churn model, generates out-of-sample customer scores, calculates customer value, assigns offers, loads MySQL, exports CSVs, and generates the Excel workbook and charts. |
-| **MySQL** | Four normalised tables with keys and checks, five reporting views, 15 business analysis queries using CTEs and window functions (`RANK`, `ROW_NUMBER`, `NTILE`, running `SUM`), and a budget optimiser implemented in SQL. |
-| **Excel** | A live-formula budget simulator with 40,000+ formulas. Users can change the budget, gross margin, offer costs, and assumed save rates. Includes a scenario table, sensitivity analysis, and a cross-check against SQL results. |
-| **Power BI** | Five-page dashboard build assets: CSV data, DAX measures, Power Query code, theme, and a page-by-page build guide. The `.pbix` report must be built and saved using Power BI Desktop. |
+| Python | Data cleaning, exploratory analysis, Logistic Regression, churn scoring, customer segmentation, and chart generation |
+| MySQL | Database creation, data storage, joins, CTEs, window functions, analysis queries, and views |
+| Excel | Budget simulator, offer assumptions, scenario analysis, and financial calculations |
+| Power BI | Dashboard data, Power Query transformations, DAX measures, and report theme |
 
-### The logic in four lines
+### Workflow
 
 ```text
-12-month value                  = monthly bill × gross margin (60%) × 12
-Expected gross profit saved     = churn probability × offer save rate × 12-month value
-Net benefit                     = expected gross profit saved − offer cost
-Priority                        = rank by net benefit and allocate budget down the list
+IBM Telco Dataset
+        |
+        v
+Python - Cleaning and Analysis
+        |
+        v
+Logistic Regression Model
+        |
+        v
+MySQL - Database and SQL Analysis
+        |
+        v
+Excel - Retention Budget Analysis
+        |
+        v
+Power BI - Dashboard Assets
 ```
-
-Each customer is assigned the **eligible offer with the highest expected net benefit**. Offer selection is based on eligibility rules and estimated economics.
-
-| Churn driver | Offer | Cost | Assumed save rate |
-|---|---|---:|---:|
-| No tech support or security | Free Tech Support + Security (6 months) | $30 | 25% |
-| Short tenure on month-to-month | 1-Year Contract with 10% Discount | $45 | 30% |
-| High monthly bill (≥ $80) | Price Lock + Loyalty Discount | $35 | 30% |
-| Pays by electronic check | Autopay Switch Credit | $10 | 15% |
-| General risk | Courtesy Check-in Call | $5 | 8% |
 
 ---
 
-## Project structure
+## Project Structure
 
 ```text
 telco-churn-retention-optimizer/
@@ -103,62 +146,62 @@ telco-churn-retention-optimizer/
 ├── requirements.txt
 ├── .env.example
 ├── .gitignore
-├── run_pipeline.sh
 ├── run_pipeline.bat
-│
-├── data/
-│   ├── raw/                         Original IBM Telco CSV (excluded from Git)
-│   └── processed/                   Cleaned data, scores, offers and metrics (excluded)
+├── run_pipeline.sh
 │
 ├── python/
-│   ├── config.py                    Paths, assumptions and database settings
-│   ├── 01_clean_and_model.py        Clean → model → value → segment → offer
-│   ├── 02_load_to_mysql.py          Create schema, load tables and create views
-│   ├── 03_export_for_powerbi.py     Export reporting views to CSV
-│   ├── 04_build_excel_workbook.py   Generate the Excel simulator
-│   └── 05_make_charts.py            Generate report charts
+│   ├── config.py
+│   ├── 01_clean_and_model.py
+│   ├── 02_load_to_mysql.py
+│   ├── 03_export_for_powerbi.py
+│   ├── 04_build_excel_workbook.py
+│   └── 05_make_charts.py
 │
 ├── sql/
-│   ├── 01_schema.sql                Database and four tables
-│   ├── 02_analysis_queries.sql      15 business analysis queries
-│   └── 03_views.sql                 Five reporting views
+│   ├── 01_schema.sql
+│   ├── 02_analysis_queries.sql
+│   └── 03_views.sql
 │
 ├── excel/
 │   └── Retention_Budget_Optimizer.xlsx
 │
 ├── powerbi/
-│   ├── data/                        CSV files used by the report
-│   ├── queries.pq                   Power Query load code
-│   ├── measures.dax                 DAX measures
-│   └── theme.json                   Dashboard theme
+│   ├── data/
+│   ├── measures.dax
+│   ├── queries.pq
+│   └── theme.json
 │
-├── reports/
-│   └── figures/                     Generated PNG charts
-│
-└── docs/
-    ├── business_brief.md             One-page retention manager brief
-    ├── data_dictionary.md
-    ├── powerbi_build_guide.md
-    └── portfolio_kit.md             LinkedIn post and interview talking points
+└── reports/
+    └── figures/
 ```
 
----
+## How to Run the Project
 
-## How to run it
+### Requirements
 
-**Requirements:** Python 3.10+, MySQL 8.0+ (MySQL Workbench optional), Microsoft Excel, and Power BI Desktop (Windows).
+- Python 3.10 or above
+- MySQL 8.0+
+- Microsoft Excel
+- Power BI Desktop (Windows)
 
-### 1. Install dependencies
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/StackTraceWizard/telco-churn-retention-optimizer.git
+cd telco-churn-retention-optimizer
+```
+
+### 2. Install Python packages
 
 ```bash
 pip install -r requirements.txt
 ```
 
-### 2. Configure MySQL credentials
+### 3. Prepare database credentials
 
 Refer to `.env.example` for the required database settings.
 
-The scripts read database credentials from environment variables.
+Set your MySQL credentials as environment variables.
 
 **Windows PowerShell:**
 
@@ -167,16 +210,9 @@ $env:DB_USER="root"
 $env:DB_PASSWORD="your_password"
 ```
 
-**macOS / Linux:**
+### 4. Run the Python scripts
 
-```bash
-export DB_USER=root
-export DB_PASSWORD=your_password
-```
-
-### 3. Run the pipeline
-
-Execute the scripts in this order:
+Run the scripts in the following order:
 
 ```bash
 python python/01_clean_and_model.py
@@ -186,49 +222,54 @@ python python/04_build_excel_workbook.py
 python python/05_make_charts.py
 ```
 
-Alternatively, run `run_pipeline.bat` on Windows or `run_pipeline.sh` on macOS/Linux.
+You can also use `run_pipeline.bat` on Windows or `run_pipeline.sh` on macOS/Linux.
 
-**Important:** The database schema script drops and recreates the project's tables and views. Run the pipeline against a fresh project database or when you intentionally want to rebuild it.
+**Note:** The database schema script drops and recreates the project's tables and views. Use a dedicated project database.
 
-### 4. Explore the outputs
+### 5. Explore the outputs
 
-- **MySQL:** Open `sql/02_analysis_queries.sql` in MySQL Workbench and execute the business analysis queries.
-- **Excel:** Open `excel/Retention_Budget_Optimizer.xlsx` and change the yellow input cells on the `Assumptions` sheet.
-- **Power BI:** Follow `docs/powerbi_build_guide.md` to build the five-page dashboard.
+- Run the SQL queries in MySQL Workbench.
+- Open the Excel workbook and experiment with the budget and offer assumptions.
+- Use the Power BI CSV files, Power Query code, DAX measures, and theme to build the dashboard in Power BI Desktop.
 
-> **Note on the Power BI file:** The `.pbix` report itself is not included. It must be built and saved using Power BI Desktop. The project provides the supporting CSV data, Power Query code, DAX measures, theme, page-by-page guide, and validation checklist. Save the completed report as `powerbi/Retention_Optimizer.pbix`.
-
----
-
-## Assumptions
-
-These are **assumptions, not observed campaign results**. They are maintained in `python/config.py` and mirrored in the Excel `Assumptions` sheet so they can be adjusted.
-
-- **Offer costs and save rates are estimates.** The dataset contains no historical retention campaign results, so actual offer effectiveness cannot be established from this data. The Excel workbook calculates a break-even multiplier. At a $25,000 budget, the offers could perform at approximately **0.25x** their assumed save rates before the campaign becomes unprofitable under the model's assumptions. Treat the dollar figures as a decision-making framework to validate through a controlled A/B test, not as a business forecast.
-- **Offer selection depends on assumed save rates.** Price Lock currently produces the highest expected benefit because it has an assumed 30% save rate and a $35 cost. Different assumptions may change the offer ranking. This is also why 670 of the 704 customers in the $25k plan receive that offer.
-- **Gross margin is assumed to be 60%.** Customer value is estimated over a 12-month horizon. Both inputs are adjustable.
-- **Currency is US dollars**, consistent with the dataset's assumed context.
+The Power BI `.pbix` file is not included in this repository.
 
 ---
 
-## Limitations
+## Assumptions and Limitations
 
-- **Single snapshot, no sign-up dates:** True dated cohort retention curves cannot be calculated. Tenure bands are used as a proxy for customer age. The churn label represents customers who left during the dataset's most recent observation period.
-- **Sample data:** IBM publishes this dataset for a fictional telecom provider. It is useful for demonstrating the approach, but the results do not represent a real company's performance.
-- **Correlation, not causation:** The model estimates which customers are likely to churn. It cannot establish that a retention offer will prevent churn. Only a properly designed experiment can measure the causal impact of an offer.
-- **Rule-based offer assignment:** Offers are assigned using eligibility rules and expected net benefit, not historical campaign outcomes. Changing offer costs in Excel re-ranks customers but does not reassign their offers.
-- **Model choice:** Logistic regression was selected for interpretability. The model achieved a hold-out ROC-AUC of 0.84, with 64% precision and 55% recall at a 0.5 classification threshold. A gradient-boosted model could potentially improve predictive performance but was not included.
-- **Database testing:** SQL was developed and executed on MariaDB 10.11, which is compatible with the MySQL syntax used in this project. The scripts are written for MySQL 8.0+.
-- **Excel and SQL reconciliation:** Results matched at the $25k budget and differed by approximately $10 at other budget levels because SQL rounds values per row.
+A few important points about this project:
+
+- The dataset is a sample dataset published by IBM for a fictional telecom provider.
+- The dataset does not contain historical retention campaign results.
+- Offer costs and save rates are assumptions used for the budget analysis.
+- The gross margin is assumed to be 60%.
+- The churn model identifies customers with a higher likelihood of leaving, but it cannot prove that a retention offer will prevent churn.
+- The dataset is a single snapshot, so true monthly cohort retention analysis is not possible.
+- The model uses Logistic Regression for interpretability. Other algorithms could be explored in future work.
+
+The financial calculations should be treated as estimates for comparing scenarios, not as guaranteed business outcomes.
+
+## What I Learned
+
+Through this project, I got practical experience with:
+
+- Cleaning and preparing real-world-style datasets using Python.
+- Writing SQL queries using joins, CTEs, and window functions.
+- Applying Logistic Regression to a classification problem.
+- Understanding churn patterns and customer segmentation.
+- Using Excel formulas for budget and scenario analysis.
+- Preparing Power BI data, DAX measures, and Power Query transformations.
+- Connecting analytical findings to a business problem.
+
+## Future Improvements
+
+- Experiment with additional machine learning algorithms.
+- Explore more advanced customer segmentation techniques.
+- Use actual retention campaign data to estimate offer effectiveness.
+- Build and publish the complete Power BI dashboard.
+- Explore uplift modelling to estimate which customers are most likely to respond to different offers.
 
 ---
 
-## Future improvements
-
-1. Run a pilot by randomly splitting the top 1,000 customers into offer and no-offer groups to measure actual save rates, then update the assumptions in `config.py`.
-2. Replace rule-based offer assignment with an uplift model that estimates the incremental impact of each offer.
-3. Add dated billing and customer interaction history to build true monthly cohort retention curves.
-
----
-
-*Dataset: IBM Telco Customer Churn sample data (`telco-customer-churn-on-icp4d`), published through IBM Cloud Pak for Data samples.*
+**Dataset source:** IBM Telco Customer Churn sample dataset (`telco-customer-churn-on-icp4d`), published through IBM Cloud Pak for Data samples.
