@@ -1,0 +1,22 @@
+dimension,dimension_value,customers,churners,churn_rate_pct,avg_monthly_charges,churn_lift_vs_overall
+Contract,Month-to-month,3875,1655.0,42.71,66.4,1.61
+Contract,One year,1473,166.0,11.27,65.05,0.42
+Contract,Two year,1695,48.0,2.83,60.77,0.11
+Internet service,Fiber optic,3096,1297.0,41.89,91.5,1.58
+Internet service,DSL,2421,459.0,18.96,58.1,0.71
+Internet service,No,1526,113.0,7.4,21.08,0.28
+Paperless billing,Yes,4171,1400.0,33.57,73.55,1.26
+Paperless billing,No,2872,469.0,16.33,51.99,0.62
+Payment method,Electronic check,2365,1071.0,45.29,76.26,1.71
+Payment method,Mailed check,1612,308.0,19.11,43.92,0.72
+Payment method,Bank transfer (automatic),1544,258.0,16.71,67.19,0.63
+Payment method,Credit card (automatic),1522,232.0,15.24,66.51,0.57
+Senior citizen,Senior,1142,476.0,41.68,79.82,1.57
+Senior citizen,Non-senior,5901,1393.0,23.61,61.85,0.89
+Tech support,No,3473,1446.0,41.64,74.59,1.57
+Tech support,Yes,2044,310.0,15.17,80.68,0.57
+Tech support,No internet service,1526,113.0,7.4,21.08,0.28
+Tenure band,0-12 mo,2186,1037.0,47.44,56.1,1.79
+Tenure band,13-24 mo,1024,294.0,28.71,61.36,1.08
+Tenure band,25-48 mo,1594,325.0,20.39,65.93,0.77
+Tenure band,49-72 mo,2239,213.0,9.51,73.95,0.36

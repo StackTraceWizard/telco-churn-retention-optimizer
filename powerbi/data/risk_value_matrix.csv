@@ -1,0 +1,7 @@
+segment,risk_tier,value_tier,risk_order,customers,avg_predicted_churn,actual_churn_rate,total_value_12m,revenue_at_risk_12m
+High Risk / High Value,High,High,1,1282,0.6603,0.656,804162.6,531560.67
+High Risk / Low Value,High,Low,1,271,0.6124,0.6273,107161.56,66514.51
+Medium Risk / High Value,Medium,High,2,696,0.3744,0.3477,455499.72,169992.24
+Medium Risk / Low Value,Medium,Low,2,711,0.3566,0.3629,243005.4,86661.79
+Low Risk / High Value,Low,High,3,1546,0.09,0.1003,1038303.36,94638.52
+Low Risk / Low Value,Low,Low,3,2537,0.0811,0.08,635906.88,53675.69

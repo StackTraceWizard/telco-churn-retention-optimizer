@@ -1,0 +1,6 @@
+offer_id,offer_name,primary_driver,customers_targeted,total_cost,expected_revenue_saved,net_benefit,roi_per_dollar
+3,Price Lock + Loyalty Discount,High monthly bill,1538,53830.0,165134.01,111304.01,2.07
+2,1-Year Contract with 10% Discount,Short tenure on month-to-month plan,404,18180.0,42793.76,24613.76,1.35
+1,Free Tech Support + Security (6 months),No tech support or online security,326,9780.0,20076.89,10296.89,1.05
+4,Autopay Switch Credit,Pays by electronic check,577,5770.0,11363.79,5593.79,0.97
+5,Courtesy Check-in Call,General churn risk,916,4580.0,7312.54,2732.54,0.6

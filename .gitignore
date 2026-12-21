@@ -1,0 +1,37 @@
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+env/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Excel temporary files
+~$*.xlsx
+
+# Power BI backups
+*.pbix.bak
+
+# Exclude raw and processed datasets
+data/raw/
+data/processed/
+
+# Include all Power BI CSV exports
+!powerbi/data/
+powerbi/data/*.tmp
+
+# Excel
+~$*.xlsx
+
+# Generated files
+*.log
+.DS_Store
+Thumbs.db
