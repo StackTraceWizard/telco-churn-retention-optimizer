@@ -1,5 +1,4 @@
 
-
 # Who Should We Save? A Churn Retention Budget Optimizer
 
 > Most churn projects stop at "here is who will leave." This one answers the question a manager actually has:
@@ -72,7 +71,7 @@ Raw CSV ──► Python ──► MySQL ──► Excel ──► Power BI
 | **Python** | Cleans the data, handles 11 blank `TotalCharges` values, builds a logistic regression churn model, generates out-of-sample customer scores, calculates customer value, assigns offers, loads MySQL, exports CSVs, and generates the Excel workbook and charts. |
 | **MySQL** | Four normalised tables with keys and checks, five reporting views, 15 business analysis queries using CTEs and window functions (`RANK`, `ROW_NUMBER`, `NTILE`, running `SUM`), and a budget optimiser implemented in SQL. |
 | **Excel** | A live-formula budget simulator with 40,000+ formulas. Users can change the budget, gross margin, offer costs, and assumed save rates. Includes a scenario table, sensitivity analysis, and a cross-check against SQL results. |
-| **Power BI** | Five-page dashboard with data, DAX measures, theme, and build guide. Includes a budget slider that recalculates the targeted customer list. |
+| **Power BI** | Five-page dashboard build assets: CSV data, DAX measures, Power Query code, theme, and a page-by-page build guide. The `.pbix` report must be built and saved using Power BI Desktop. |
 
 ### The logic in four lines
 
@@ -233,4 +232,3 @@ These are **assumptions, not observed campaign results**. They are maintained in
 ---
 
 *Dataset: IBM Telco Customer Churn sample data (`telco-customer-churn-on-icp4d`), published through IBM Cloud Pak for Data samples.*
-

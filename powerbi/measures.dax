@@ -1,33 +1,18 @@
+
 // ============================================================================
-// measures.dax  -  every DAX measure used in the Retention Optimizer report
-//
-// HOW TO USE
-//   1. Load the CSVs (see queries.pq) so you have a table named customer_360.
-//   2. Create the Budget parameter table first (section 1).
-//   3. In the Report view: Home > New measure, then paste ONE measure at a time.
-//      (Power BI takes one measure per box. Copy from the "Name =" line down.)
-//   4. Put all measures in a table called "_Measures" (see docs/powerbi_build_guide.md).
-//
-// Table / column names assume the CSV file names without ".csv".
+// measures.dax - Retention Optimizer DAX measures
 // ============================================================================
 
+// 1. BUDGET PARAMETER
 
-// ----------------------------------------------------------------------------
-// 1. BUDGET PARAMETER (What-if slider)
-//    Modeling tab > New parameter > Numeric range
-//      Name: Budget   Min: 5000   Max: 100000   Increment: 5000   Default: 25000
-//    Power BI creates the table + the 'Budget Value' measure below for you.
-//    If you prefer to write it by hand:
-// ----------------------------------------------------------------------------
 Budget =
 SELECTCOLUMNS(GENERATESERIES(5000, 100000, 5000), "Budget", [Value])
 
 Budget Value = SELECTEDVALUE(Budget[Budget], 25000)
 
 
-// ----------------------------------------------------------------------------
 // 2. HEADLINE KPIs
-// ----------------------------------------------------------------------------
+
 Customers = COUNTROWS(customer_360)
 
 Churned Customers =
@@ -48,10 +33,9 @@ AVERAGE(customer_360[churn_probability])
 High Risk Customers =
 CALCULATE([Customers], customer_360[risk_tier] = "High")
 
-Revenue at Risk (12m) =
-SUM(customer_360[expected_loss_12m])
+Gross Profit at Risk (12m) =
+SUM(customer_360[gross_profit_at_risk_12m])
 
-// whole-company churn rate (ignores slicers), used for "lift" visuals
 Overall Churn Rate % =
 CALCULATE([Churn Rate %], ALL(customer_360))
 
@@ -59,15 +43,8 @@ Churn Lift vs Overall =
 DIVIDE([Churn Rate %], [Overall Churn Rate %])
 
 
-// ----------------------------------------------------------------------------
-// 3. RETENTION CAMPAIGN (driven by the Budget slider)
-//    A customer is "targeted" when:
-//       - the offer pays for itself (net_benefit > 0), AND
-//       - their position in the priority list fits inside the budget
-//         (cumulative_offer_cost <= budget).
-//    NOTE: DAX does not allow a measure inside a True/False filter, so the
-//    budget is first stored in a variable (VAR b).
-// ----------------------------------------------------------------------------
+// 3. RETENTION CAMPAIGN
+
 Targeted Customers =
 VAR b = [Budget Value]
 RETURN
@@ -86,22 +63,21 @@ CALCULATE(
     customer_360[cumulative_offer_cost] <= b
 )
 
-Expected Revenue Saved =
+Expected Gross Profit Saved =
 VAR b = [Budget Value]
 RETURN
 CALCULATE(
-    SUM(customer_360[expected_revenue_saved]),
+    SUM(customer_360[expected_gross_profit_saved]),
     customer_360[net_benefit] > 0,
     customer_360[cumulative_offer_cost] <= b
 )
 
 Net Benefit =
-[Expected Revenue Saved] - [Campaign Spend]
+[Expected Gross Profit Saved] - [Campaign Spend]
 
 Return per $1 =
 DIVIDE([Net Benefit], [Campaign Spend])
 
-// For the target-list TABLE visual: "Yes"/"No" for each customer row
 Is Targeted =
 VAR b = [Budget Value]
 RETURN
@@ -111,16 +87,12 @@ IF(
     "Yes", "No"
 )
 
-// How wrong can the assumed save rates be before the campaign loses money?
 Break-even Save Rate Multiplier =
-DIVIDE([Campaign Spend], [Expected Revenue Saved])
+DIVIDE([Campaign Spend], [Expected Gross Profit Saved])
 
 
-// ----------------------------------------------------------------------------
-// 4. MODEL TRUST PAGE
-//    Hold-out ROC-AUC from data/processed/model_metrics.json
-//    (update the number if you retrain with different settings)
-// ----------------------------------------------------------------------------
+// 4. MODEL TRUST
+
 Model AUC (hold-out) = 0.8391
 
 Avg Predicted Churn % =
@@ -130,15 +102,14 @@ Avg Actual Churn % =
 AVERAGE(model_calibration[actual_churn_rate])
 
 
-// ----------------------------------------------------------------------------
-// 5. FORMATTING HELPERS (dynamic card titles)
-// ----------------------------------------------------------------------------
+// 5. FORMATTING
+
 Budget Title =
 "Targeting " & FORMAT([Targeted Customers], "#,##0") & " customers with $"
     & FORMAT([Budget Value], "#,##0")
 
 Insight Text =
 "Spending $" & FORMAT([Campaign Spend], "#,##0")
-    & " is expected to save $" & FORMAT([Expected Revenue Saved], "#,##0")
-    & " of 12-month margin, a net return of "
+    & " is expected to save $" & FORMAT([Expected Gross Profit Saved], "#,##0")
+    & " in 12-month gross profit, with a net return of "
     & FORMAT([Return per $1], "0.0") & "x per dollar."
